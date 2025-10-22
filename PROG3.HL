@@ -1,0 +1,7 @@
+x: integer;
+y: double;
+
+x:= 3;
+
+If(x<5)
+    output<<x;

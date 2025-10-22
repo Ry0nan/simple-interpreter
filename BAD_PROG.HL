@@ -1,0 +1,7 @@
+x: integer;
+x:= 1;
+
+// ERROR: 'y' was never declared.
+y:= 5; 
+
+output<<x;

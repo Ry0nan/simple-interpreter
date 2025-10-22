@@ -1,0 +1,7 @@
+x: INTEGER;
+y: double;
+
+x:= 3;
+y:= 1.25;
+
+output<<x+y;
