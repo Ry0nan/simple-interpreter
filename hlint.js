@@ -46,7 +46,9 @@ function createReservedSymbolsFile(content) {
     }
 }
 
-// check if a string is a number
+/**
+ * Helper function to check if a string is a number (int or float)
+ */
 function isNumeric(str) {
     if (typeof str != "string") return false;
     return !isNaN(str) && !isNaN(parseFloat(str));
@@ -88,11 +90,28 @@ function checkSyntax(content) {
                 }
                 
             } else if (outputMatch) {
-                const value = outputMatch[1];
-                if (!value.startsWith('"') && !isNumeric(value)) {
-                    if (!symbolTable.has(value.toLowerCase())) {
-                        console.error(`Syntax Error: Variable '${value}' not declared.`);
-                        return false; 
+                // It's an output statement.
+                const value = outputMatch[1]; // e.g., "x", "5", "\"hello\"", "x+y"
+
+                // Check if it's a string literal or a number.
+                if (value.startsWith('"') || isNumeric(value)) {
+                    // It's a literal (e.g., output<<"hello"; or output<<5;). This is valid.
+                } else {
+                    // It's not a literal. It's a variable or an expression.
+                    // Check if it's a *single word* (a variable).
+                    const isSingleVar = /^\w+$/.test(value);
+
+                    if (isSingleVar) {
+                        // It's a single variable (e.g., output<<x;).
+                        // NOW we check the symbol table.
+                        if (!symbolTable.has(value.toLowerCase())) {
+                            console.error(`Syntax Error: Variable '${value}' not declared.`);
+                            return false; 
+                        }
+                    } else {
+                        // It's an expression (e.g., output<<x+y;).
+                        // For this simple parser, we'll assume the expression is valid
+                        // and not check its internal parts.
                     }
                 }
                 
@@ -119,7 +138,9 @@ function checkSyntax(content) {
     return true; // NO ERROR(S) FOUND
 }
 
-// run the interpreter
+/**
+ * Main function to run the interpreter.
+ */
 function main() {
     if (process.argv.length < 3) {
         console.log("ERROR: Please provide the source file name.");
@@ -136,6 +157,9 @@ function main() {
         return;
     }
 
+    // Clear the symbol table for a fresh run
+    symbolTable.clear();
+
     try {
         createNoSpacesFile(fileContent);
         createReservedSymbolsFile(fileContent);
@@ -148,8 +172,9 @@ function main() {
         }
 
     } catch (e) {
+        // Errors are logged inside the functions
     }
 }
 
+// Run the main function
 main();
-
